@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Local Help App - Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+        }
+        
+        .phone {
+            width: 360px;
+            height: 720px;
+            background: white;
+            border-radius: 40px;
+            border: 8px solid #333;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            margin: 20px auto;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        
+        .status-bar {
+            background: #d32f2f;
+            color: white;
+            padding: 8px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            height: 24px;
+        }
+        
+        .screen {
+            flex: 1;
+            overflow-y: auto;
+            display: none;
+            flex-direction: column;
+            background: white;
+        }
+        
+        .screen.active {
+            display: flex;
+        }
+        
+        .app-header {
+            background: #d32f2f;
+            color: white;
+            padding: 16px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        .content {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+        }
+        
+        .bottom-nav {
+            display: flex;
+            border-top: 1px solid #e0e0e0;
+            height: 60px;
+        }
+        
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: #999;
+            transition: all 0.2s;
+            border: none;
+            background: white;
+            font-size: 12px;
+        }
+        
+        .nav-item.active {
+            color: #d32f2f;
+            background: #fff3e0;
+        }
+        
+        .nav-icon {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+        
+        .button-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        
+        .action-button {
+            aspect-ratio: 1;
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 14px;
+            transition: transform 0.2s;
+        }
+        
+        .action-button:active {
+            transform: scale(0.95);
+        }
+        
+        .button-hospital {
+            background: linear-gradient(135deg, #e53935, #d32f2f);
+        }
+        
+        .button-police {
+            background: linear-gradient(135deg, #1976d2, #1565c0);
+        }
+        
+        .button-pharmacy {
+            background: linear-gradient(135deg, #388e3c, #2e7d32);
+        }
+        
+        .button-emergency {
+            background: linear-gradient(135deg, #c62828, #b71c1c);
+        }
+        
+        .button-icon {
+            font-size: 36px;
+        }
+        
+        .tips-section {
+            margin-top: 24px;
+        }
+        
+        .tips-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+        
+        .tip-card {
+            background: #f5f5f5;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 8px;
+            display: flex;
+            gap: 12px;
+        }
+        
+        .tip-icon {
+            font-size: 24px;
+            min-width: 30px;
+        }
+        
+        .tip-text {
+            flex: 1;
+            font-size: 13px;
+        }
+        
+        .tip-title {
+            font-weight: bold;
+            margin-bottom: 2px;
+        }
+        
+        .tip-desc {
+            color: #666;
+            font-size: 12px;
+        }
+        
+        .place-card {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .place-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+        
+        .place-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+        }
+        
+        .place-info h3 {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 2px;
+        }
+        
+        .place-distance {
+            font-size: 12px;
+            color: #999;
+        }
+        
+        .place-address {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+        
+        .place-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        
+        .place-btn {
+            padding: 8px;
+            border: none;
+            border-radius: 4px;
+            color: white;
+            font-size: 12px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .btn-call {
+            background: #d32f2f;
+        }
+        
+        .btn-directions {
+            background: #666;
+        }
+        
+        .contact-item {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .contact-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #1976d2;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .contact-info {
+            flex: 1;
+        }
+        
+        .contact-name {
+            font-weight: bold;
+            font-size: 14px;
+        }
+        
+        .contact-phone {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .contact-relation {
+            font-size: 11px;
+            color: #999;
+        }
+        
+        .primary-badge {
+            background: #d32f2f;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 10px;
+            font-weight: bold;
+        }
+        
+        .emergency-warning {
+            background: #ffebee;
+            border: 2px solid #d32f2f;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 16px;
+            display: flex;
+            gap: 12px;
+        }
+        
+        .warning-icon {
+            font-size: 32px;
+        }
+        
+        .warning-text h2 {
+            color: #d32f2f;
+            font-size: 14px;
+            margin-bottom: 2px;
+        }
+        
+        .warning-text p {
+            font-size: 12px;
+            color: #c62828;
+        }
+        
+        .action-item {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 12px;
+            display: flex;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .action-item:active {
+            transform: scale(0.98);
+        }
+        
+        .action-item-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            min-width: 50px;
+        }
+        
+        .aid-card {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            overflow: hidden;
+        }
+        
+        .aid-header {
+            background: #f5f5f5;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+        }
+        
+        .aid-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            background: #ffebee;
+            color: #d32f2f;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        
+        .aid-title {
+            flex: 1;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        
+        .aid-content {
+            display: none;
+            padding: 12px;
+            background: #f9f9f9;
+        }
+        
+        .aid-content.open {
+            display: block;
+        }
+        
+        .aid-steps {
+            font-size: 12px;
+            line-height: 1.6;
+        }
+        
+        .aid-step {
+            margin-bottom: 8px;
+            padding-left: 24px;
+            position: relative;
+        }
+        
+        .aid-step::before {
+            content: attr(data-step);
+            position: absolute;
+            left: 0;
+            width: 20px;
+            height: 20px;
+            background: #1976d2;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 16px;
+            color: #999;
+        }
+        
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+        
+        .empty-text {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        
+        .empty-desc {
+            font-size: 12px;
+        }
+        
+        .add-btn {
+            background: #388e3c;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 56px;
+            height: 56px;
+            font-size: 32px;
+            cursor: pointer;
+            position: absolute;
+            bottom: 76px;
+            right: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        
+        .info-banner {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 16px;
+            display: flex;
+            gap: 12px;
+            font-size: 12px;
+        }
+        
+        .info-icon {
+            font-size: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="phone">
+        <div class="status-bar">
+            <span>9:41</span>
+            <span>Smart Local Help</span>
+            <span>🔋</span>
+        </div>
+        
+        <!-- HOME SCREEN -->
+        <div class="screen active" id="homeScreen">
+            <div class="app-header">Smart Local Help</div>
+            <div class="content">
+                <p style="font-size: 13px; color: #666; margin-bottom: 20px;">Quick access to emergency services</p>
+                
+                <div class="button-grid">
+                    <button class="action-button button-hospital" onclick="showScreen('hospitalsScreen')">
+                        <div class="button-icon">🏥</div>
+                        <div>Hospitals</div>
+                    </button>
+                    <button class="action-button button-police" onclick="showScreen('policeScreen')">
+                        <div class="button-icon">🚔</div>
+                        <div>Police</div>
+                    </button>
+                    <button class="action-button button-pharmacy" onclick="showScreen('pharmacyScreen')">
+                        <div class="button-icon">💊</div>
+                        <div>Pharmacies</div>
+                    </button>
+                    <button class="action-button button-emergency" onclick="showScreen('emergencyScreen')">
+                        <div class="button-icon">🆘</div>
+                        <div>Emergency</div>
+                    </button>
+                </div>
+                
+                <div class="tips-section">
+                    <div class="tips-title">Quick Tips</div>
+                    <div class="tip-card">
+                        <div class="tip-icon">📞</div>
+                        <div class="tip-text">
+                            <div class="tip-title">Save Contacts</div>
+                            <div class="tip-desc">Add emergency contacts in Contacts tab</div>
+                        </div>
+                    </div>
+                    <div class="tip-card">
+                        <div class="tip-icon">📍</div>
+                        <div class="tip-text">
+                            <div class="tip-title">Enable Location</div>
+                            <div class="tip-desc">Allow GPS to find nearby services</div>
+                        </div>
+                    </div>
+                    <div class="tip-card">
+                        <div class="tip-icon">ℹ️</div>
+                        <div class="tip-text">
+                            <div class="tip-title">First Aid Guide</div>
+                            <div class="tip-desc">Check First Aid tab for tips</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- HOSPITALS SCREEN -->
+        <div class="screen" id="hospitalsScreen">
+            <div class="app-header">Nearby Hospitals</div>
+            <div class="content">
+                <div class="place-card">
+                    <div class="place-header">
+                        <div class="place-icon" style="background: #d32f2f;">🏥</div>
+                        <div class="place-info">
+                            <h3>City Medical Hospital</h3>
+                            <div class="place-distance">2.5 km away</div>
+                        </div>
+                    </div>
+                    <div class="place-address">📍 123 Main St, New York</div>
+                    <div class="place-buttons">
+                        <button class="place-btn btn-call">📞 Call</button>
+                        <button class="place-btn btn-directions">🗺️ Directions</button>
+                    </div>
+                </div>
+                
+                <div class="place-card">
+                    <div class="place-header">
+                        <div class="place-icon" style="background: #d32f2f;">🏥</div>
+                        <div class="place-info">
+                            <h3>Emergency Care Center</h3>
+                            <div class="place-distance">3.2 km away</div>
+                        </div>
+                    </div>
+                    <div class="place-address">📍 456 Park Ave, New York</div>
+                    <div class="place-buttons">
+                        <button class="place-btn btn-call">📞 Call</button>
+                        <button class="place-btn btn-directions">🗺️ Directions</button>
+                    </div>
+                </div>
+                
+                <div class="place-card">
+                    <div class="place-header">
+                        <div class="place-icon" style="background: #d32f2f;">🏥</div>
+                        <div class="place-info">
+                            <h3>Community Hospital</h3>
+                            <div class="place-distance">4.1 km away</div>
+                        </div>
+                    </div>
+                    <div class="place-address">📍 789 5th Ave, New York</div>
+                    <div class="place-buttons">
+                        <button class="place-btn btn-call">📞 Call</button>
+                        <button class="place-btn btn-directions">🗺️ Directions</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- POLICE SCREEN -->
+        <div class="screen" id="policeScreen">
+            <div class="app-header">Nearby Police Stations</div>
+            <div class="content">
+                <div class="place-card">
+                    <div class="place-header">
+                        <div class="place-icon" style="background: #1976d2;">🚔</div>
+                        <div class="place-info">
+                            <h3>Downtown Police Station</h3>
+                            <div class="place-distance">1.8 km away</div>
+                        </div>
+                    </div>
+                    <div class="place-address">📍 100 Center St, New York</div>
+                    <div class="place-buttons">
+                        <button class="place-btn btn-call">📞 Call</button>
+                        <button class="place-btn btn-directions">🗺️ Directions</button>
+                    </div>
+                </div>
+                
+                <div class="place-card">
+                    <div class="place-header">
+                        <div class="place-icon" style="background: #1976d2;">🚔</div>
+                        <div class="place-info">
+                            <h3>Midtown Police Precinct</h3>
+                            <div class="place-distance">2.9 km away</div>
+                        </div>
+                    </div>
+                    <div class="place-address">📍 200 E 42nd St, New York</div>
+                    <div class="place-buttons">
+                        <button class="place-btn btn-call">📞 Call</button>
+                        <button class="place-btn btn-directions">🗺️ Directions</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- PHARMACIES SCREEN -->
+        <div class="screen" id="pharmacyScreen">
+            <div class="app-header">Nearby Pharmacies</div>
+            <div class="content">
+                <div class="place-card">
+                    <div class="place-header">
+                        <div class="place-icon" style="background: #388e3c;">💊</div>
+                        <div class="place-info">
+                            <h3>HealthCare Pharmacy</h3>
+                            <div class="place-distance">1.2 km away</div>
+                        </div>
+                    </div>
+                    <div class="place-address">📍 300 Broadway, New York</div>
+                    <div class="place-buttons">
+                        <button class="place-btn btn-call">📞 Call</button>
+                        <button class="place-btn btn-directions">🗺️ Directions</button>
+                    </div>
+                </div>
+                
+                <div class="place-card">
+                    <div class="place-header">
+                        <div class="place-icon" style="background: #388e3c;">💊</div>
+                        <div class="place-info">
+                            <h3>QuickMeds Pharmacy</h3>
+                            <div class="place-distance">2.7 km away</div>
+                        </div>
+                    </div>
+                    <div class="place-address">📍 500 Madison Ave, New York</div>
+                    <div class="place-buttons">
+                        <button class="place-btn btn-call">📞 Call</button>
+                        <button class="place-btn btn-directions">🗺️ Directions</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- EMERGENCY SCREEN -->
+        <div class="screen" id="emergencyScreen">
+            <div class="app-header">Emergency SOS</div>
+            <div class="content">
+                <div class="emergency-warning">
+                    <div class="warning-icon">⚠️</div>
+                    <div class="warning-text">
+                        <h2>Emergency Mode</h2>
+                        <p>Use only in real emergencies</p>
+                    </div>
+                </div>
+                
+                <div style="background: #e3f2fd; border-radius: 8px; padding: 12px; margin-bottom: 16px; font-size: 12px;">
+                    <div><strong>📍 Your Location</strong></div>
+                    <div style="margin-top: 8px; color: #555;">
+                        Latitude: 40.7128<br>
+                        Longitude: -74.0060<br>
+                        <span style="color: #1976d2; cursor: pointer;">🔗 Copy Google Maps Link</span>
+                    </div>
+                </div>
+                
+                <div style="font-size: 14px; font-weight: bold; margin-bottom: 12px;">Emergency Actions</div>
+                
+                <div class="action-item" style="border-color: #d32f2f;">
+                    <div class="action-item-icon" style="background: #d32f2f;">📞</div>
+                    <div>
+                        <div style="font-weight: bold; font-size: 14px;">Call 911</div>
+                        <div style="font-size: 12px; color: #666;">Direct emergency call</div>
+                    </div>
+                </div>
+                
+                <div class="action-item" style="border-color: #ff9800;">
+                    <div class="action-item-icon" style="background: #ff9800;">👤</div>
+                    <div>
+                        <div style="font-weight: bold; font-size: 14px;">Call Emergency Contact</div>
+                        <div style="font-size: 12px; color: #666;">Call saved primary contact</div>
+                    </div>
+                </div>
+                
+                <div class="action-item" style="border-color: #1976d2;">
+                    <div class="action-item-icon" style="background: #1976d2;">💬</div>
+                    <div>
+                        <div style="font-weight: bold; font-size: 14px;">Send Emergency SMS</div>
+                        <div style="font-size: 12px; color: #666;">SMS with location link</div>
+                    </div>
+                </div>
+                
+                <div style="background: #f5f5f5; border-radius: 8px; padding: 12px; margin-top: 16px; font-size: 12px;">
+                    <div style="font-weight: bold; margin-bottom: 8px;">Emergency Tips:</div>
+                    <div>✓ Stay calm and describe situation</div>
+                    <div>✓ Provide exact location info</div>
+                    <div>✓ Follow operator instructions</div>
+                    <div>✓ Keep phone line open</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- CONTACTS SCREEN -->
+        <div class="screen" id="contactsScreen">
+            <div class="app-header">Emergency Contacts</div>
+            <div class="content">
+                <div class="contact-item">
+                    <div class="contact-avatar">M</div>
+                    <div class="contact-info">
+                        <div class="contact-name">Mom</div>
+                        <div class="contact-phone">+1-555-1234</div>
+                        <div class="contact-relation">Mother</div>
+                    </div>
+                </div>
+                <div style="margin-top: 8px; padding: 8px; background: #fff3e0; border-radius: 4px; font-size: 11px; color: #e65100;">
+                    🔴 Primary Contact
+                </div>
+                
+                <div class="contact-item" style="margin-top: 16px;">
+                    <div class="contact-avatar" style="background: #166d34;">D</div>
+                    <div class="contact-info">
+                        <div class="contact-name">Doctor</div>
+                        <div class="contact-phone">+1-555-5678</div>
+                        <div class="contact-relation">Doctor</div>
+                    </div>
+                </div>
+                
+                <div class="info-banner" style="margin-top: 20px;">
+                    <div class="info-icon">ℹ️</div>
+                    <div>Maximum 2 emergency contacts. Delete one to add another.</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- FIRST AID SCREEN -->
+        <div class="screen" id="firstAidScreen">
+            <div class="app-header">First Aid Tips</div>
+            <div class="content">
+                <div class="aid-card">
+                    <div class="aid-header" onclick="toggleAid(this)">
+                        <div class="aid-icon">❤️</div>
+                        <div class="aid-title">CPR</div>
+                        <span style="font-size: 20px;">▼</span>
+                    </div>
+                    <div class="aid-content">
+                        <div class="aid-steps">
+                            <div class="aid-step" data-step="1">Check responsiveness, call 911</div>
+                            <div class="aid-step" data-step="2">Place on firm, flat surface</div>
+                            <div class="aid-step" data-step="3">Push hard & fast at least 2 inches deep</div>
+                            <div class="aid-step" data-step="4">Compress at 100 times per minute</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="aid-card">
+                    <div class="aid-header" onclick="toggleAid(this)">
+                        <div class="aid-icon">🫁</div>
+                        <div class="aid-title">Choking</div>
+                        <span style="font-size: 20px;">▼</span>
+                    </div>
+                    <div class="aid-content">
+                        <div class="aid-steps">
+                            <div class="aid-step" data-step="1">Encourage forceful coughing</div>
+                            <div class="aid-step" data-step="2">Stand behind the person</div>
+                            <div class="aid-step" data-step="3">Place fist above navel</div>
+                            <div class="aid-step" data-step="4">Push upward until object dislodged</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="aid-card">
+                    <div class="aid-header" onclick="toggleAid(this)">
+                        <div class="aid-icon">🩸</div>
+                        <div class="aid-title">Severe Bleeding</div>
+                        <span style="font-size: 20px;">▼</span>
+                    </div>
+                    <div class="aid-content">
+                        <div class="aid-steps">
+                            <div class="aid-step" data-step="1">Call 911 immediately</div>
+                            <div class="aid-step" data-step="2">Apply direct pressure</div>
+                            <div class="aid-step" data-step="3">Maintain pressure 10-15 minutes</div>
+                            <div class="aid-step" data-step="4">Elevate injured area</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="aid-card">
+                    <div class="aid-header" onclick="toggleAid(this)">
+                        <div class="aid-icon">🔥</div>
+                        <div class="aid-title">Burns</div>
+                        <span style="font-size: 20px;">▼</span>
+                    </div>
+                    <div class="aid-content">
+                        <div class="aid-steps">
+                            <div class="aid-step" data-step="1">Remove from heat source</div>
+                            <div class="aid-step" data-step="2">Cool with water 10-20 minutes</div>
+                            <div class="aid-step" data-step="3">Remove tight jewelry</div>
+                            <div class="aid-step" data-step="4">Cover with clean cloth</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- BOTTOM NAVIGATION -->
+        <div class="bottom-nav">
+            <button class="nav-item active" onclick="selectTab('home', this)">
+                <div class="nav-icon">🏠</div>
+                <div>Home</div>
+            </button>
+            <button class="nav-item" onclick="selectTab('contacts', this)">
+                <div class="nav-icon">📞</div>
+                <div>Contacts</div>
+            </button>
+            <button class="nav-item" onclick="selectTab('firstaid', this)">
+                <div class="nav-icon">⚕️</div>
+                <div>First Aid</div>
+            </button>
+        </div>
+    </div>
+    
+    <script>
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+        
+        function selectTab(tab, element) {
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            element.classList.add('active');
+            
+            if (tab === 'home') showScreen('homeScreen');
+            if (tab === 'contacts') showScreen('contactsScreen');
+            if (tab === 'firstaid') showScreen('firstAidScreen');
+        }
+        
+        function toggleAid(header) {
+            const content = header.nextElementSibling;
+            const allContents = document.querySelectorAll('.aid-content');
+            
+            allContents.forEach(c => {
+                if (c !== content) c.classList.remove('open');
+            });
+            
+            content.classList.toggle('open');
+        }
+    </script>
+</body>
+</html>

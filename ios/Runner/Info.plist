@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- App Name -->
+    <key>CFBundleName</key>
+    <string>Smart Local Help</string>
+    
+    <!-- Bundle Identifier -->
+    <key>CFBundleIdentifier</key>
+    <string>com.example.smartLocalHelpApp</string>
+    
+    <!-- Version -->
+    <key>CFBundleVersion</key>
+    <string>1</string>
+    
+    <key>CFBundleShortVersionString</key>
+    <string>1.0</string>
+    
+    <!-- Executable -->
+    <key>CFBundleExecutable</key>
+    <string>Runner</string>
+    
+    <!-- Permissions Descriptions -->
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>We need your location to find nearby hospitals, police stations, and pharmacies in emergencies.</string>
+    
+    <!-- Camera Permission (for future feature) -->
+    <key>NSCameraUsageDescription</key>
+    <string>We may need camera access for emergency documentation.</string>
+    
+    <!-- Microphone Permission (for future feature) -->
+    <key>NSMicrophoneUsageDescription</key>
+    <string>We may need microphone access for emergency calls.</string>
+    
+    <!-- Allow HTTP (for maps/location services) -->
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSAllowsArbitraryLoads</key>
+        <true/>
+    </dict>
+    
+    <!-- Required Device Capabilities -->
+    <key>UIRequiredDeviceCapabilities</key>
+    <array>
+        <string>telephony</string>
+        <string>location-services</string>
+    </array>
+    
+    <!-- Supported Orientations -->
+    <key>UISupportedInterfaceOrientations</key>
+    <array>
+        <string>UIInterfaceOrientationPortrait</string>
+    </array>
+    
+    <!-- Status Bar -->
+    <key>UIViewControllerBasedStatusBarAppearance</key>
+    <false/>
+</dict>
+</plist>

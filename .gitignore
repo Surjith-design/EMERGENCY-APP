@@ -1,0 +1,55 @@
+# Flutter
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+pubspec.lock
+
+# Android
+android/.gradle
+android/local.properties
+android/**/GeneratedPluginRegistrant.java
+android/**/gradle-wrapper.jar
+android/**/gradlew
+android/**/gradlew.bat
+android/**/res/
+
+# iOS
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/Flutter.podspec
+ios/Flutter/Flutter.framework
+ios/Flutter/Flutter.modulemap
+ios/Flutter/GeneratedPluginRegistrant.*
+ios/Flutter/ephemeralModules.txt
+ios/Flutter/app.flutterignore
+ios/Flutter/app.iosignore
+ios/Flutter/flutter_export_environment.sh
+ios/Flutter/xcode_backend.sh
+ios/Podfile.lock
+ios/Runner.xcodeproj/Flutter/Flutter.podspec
+
+# IDE
+.vscode/
+.idea/
+*.iml
+*.lock
+*.swp
+*.swo
+*~
+.DS_Store
+.env
+
+# Generated files
+*.g.dart
+*.freezed.dart
+
+# Testing
+coverage/
+.test_coverage.dart.js
+
+# Misc
+*.bak
+*.tmp
+*.log

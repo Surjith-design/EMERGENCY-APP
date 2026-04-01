@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Location permissions - needed for finding nearby places -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    
+    <!-- Phone permissions - needed for emergency calls -->
+    <uses-permission android:name="android.permission.CALL_PHONE" />
+    
+    <!-- SMS permissions - needed to send emergency SMS -->
+    <uses-permission android:name="android.permission.SEND_SMS" />
+    
+    <!-- Internet - needed for maps and location services -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    
+    <!-- Application tag will be added by Flutter build process -->
+    <application
+        android:label="@string/app_name"
+        android:icon="@mipmap/ic_launcher">
+        
+        <!-- Main Activity -->
+        <activity
+            android:name=".MainActivity"
+            android:launchMode="singleTop"
+            android:theme="@style/LaunchTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        
+        <!-- Don't delete the meta-data below -->
+        <meta-data
+            android:name="flutterEmbedding"
+            android:value="2" />
+    </application>
+</manifest>

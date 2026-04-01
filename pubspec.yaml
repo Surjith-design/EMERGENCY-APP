@@ -1,0 +1,46 @@
+name: smart_local_help_app
+description: A beginner-friendly emergency help app with location services.
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # UI & Design
+  cupertino_icons: ^1.0.2
+  
+  # Location services
+  geolocator: ^11.0.0
+  
+  # Maps and place finding
+  google_maps_flutter: ^2.5.0
+  google_maps_webservice: ^3.9.0
+  
+  # Phone calling and SMS
+  url_launcher: ^6.2.0
+  
+  # Local storage (for saving contacts)
+  shared_preferences: ^2.2.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_linter: ^3.0.0
+
+flutter:
+  uses-material-design: true
+  
+  assets:
+    - assets/
+  
+  # Icon fonts
+  fonts:
+    - family: Roboto
+      fonts:
+        - asset: fonts/Roboto-Regular.ttf
